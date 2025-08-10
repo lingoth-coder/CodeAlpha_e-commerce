@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Explore Products | Lingkart</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg,#1a1c1e,#3a2f2b,#443f63,#4a5568);
+      color: white;
+      background-size:400% 400%;
+      animation:gradientMove 18s ease infinite;
+    }
+    @keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+   header {
+      background: rgba(26,28,30,0.7);
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+      backdrop-filter: blur(6px);
+    }
+    .logo{ font-size:24px; color:#d1bfa7; font-weight:700; text-decoration:none; }
+
+    .search-container {
+  display: flex;
+  align-items: center;
+  background: rgba(255,255,255,0.08);
+  border-radius: 20px;
+  padding: 5px 10px;
+  margin: 0 20px;
+}
+
+.search-container input {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #f5f3f0;
+  padding: 6px;
+  font-size: 14px;
+  width: 500px;
+}
+
+.search-container i {
+  color: #c8a97e;
+  margin-left: 5px;
+  cursor: pointer;
+}
+
+    nav a{ color:#f5f3f0; margin-left:18px; text-decoration:none; font-weight:500; transition:color .2s;}
+    nav a:hover{ color:#c8a97e; }
+    .right-section{ display:flex; align-items:center; gap:12px; }
+    #logout-btn{ color:#f5f3f0; text-decoration:none; font-weight:500; margin-left:12px; }
+    #logout-btn:hover{ color:#c8a97e; }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 30px;
+    }
+
+    .product-card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 15px;
+      text-align: center;
+      transition: transform 0.2s ease;
+    }
+
+    .product-card:hover {
+      transform: scale(1.05);
+    }
+
+    .product-card img {
+      max-width: 70%;
+      height: 150px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: white;
+      padding: 10px;
+    }
+
+    .product-name {
+      font-size: 1.1rem;
+      margin: 10px 0 5px;
+      font-weight: bold;
+    }
+
+    .product-brand {
+      font-size: 0.9rem;
+      color: #ddd;
+    }
+
+    .product-category {
+      font-size: 0.8rem;
+      color: #ffdf7e;
+    }
+
+    .product-price {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-top: 5px;
+      color: #ffdf7e;
+    }
+
+    .stars {
+      color: gold;
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="#" class="logo">⚡ Lingkart</a>
+    <div class="search-container">
+    <input type="text" id="search-input" placeholder="Search products..." onkeyup="filterProducts()">
+    <i class="fas fa-search"></i>
+  </div>
+    <div class="right-section">
+    <nav class="main-nav">
+      <a href="home1.html">Home</a>
+      <a href="explore.html">Explore</a>
+      <a href="#">Orders</a>
+      <a href="cart.html" style="margin-left: 20px;"><i class="fas fa-shopping-cart"></i> Cart </a>
+    </nav>
+    <a href="#" id="logout-btn">Logout</a>
+  </div>
+  </header>
+
+  <main>
+    <section class="product-grid" id="product-grid">
+      <!-- Products will load here dynamically -->
+    </section>
+  </main>
+
+  <script>
+let allProducts = [];
+
+async function fetchProducts() {
+  try {
+    const res = await fetch('http://localhost:5000/api/products');
+    allProducts = await res.json();
+    renderProducts(allProducts);
+  } catch (error) {
+    console.error('Error loading products:', error);
+  }
+}
+
+function renderProducts(products) {
+  const grid = document.getElementById('product-grid');
+  grid.innerHTML = '';
+
+  products.forEach(p => {
+    const stars = '★'.repeat(Math.floor(p.ratings || 0)) + '☆'.repeat(5 - Math.floor(p.ratings || 0));
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.innerHTML = `
+      <img src="${p.image}" alt="${p.name}">
+      <div class="product-name">${p.name}</div>
+      <div class="product-brand">${p.brand}</div>
+      <div class="stars">${stars}</div>
+      <div class="product-category">${p.category}</div>
+      <div class="product-price">₹${p.price.toLocaleString()}</div>
+    `;
+    card.addEventListener('click', () => {
+      window.location.href = `product.html?id=${p._id}`;
+    });
+    grid.appendChild(card);
+  });
+}
+
+function filterProducts() {
+  const searchTerm = document.getElementById('search-input').value.toLowerCase().trim();
+  if (!searchTerm) {
+    renderProducts(allProducts);
+    return;
+  }
+
+  // Exact matches
+  const exactMatches = allProducts.filter(p =>
+    p.name.toLowerCase().includes(searchTerm) ||
+    (p.brand && p.brand.toLowerCase().includes(searchTerm)) ||
+    (p.category && p.category.toLowerCase().includes(searchTerm))
+  );
+
+  // Similar products (same category as any exact match, but not already in exactMatches)
+  const similarMatches = allProducts.filter(p =>
+    exactMatches.some(em => em.category && p.category && em.category.toLowerCase() === p.category.toLowerCase()) &&
+    !exactMatches.includes(p)
+  );
+
+  renderProducts([...exactMatches]);
+}
+
+document.getElementById('logout-btn').addEventListener('click', function(e){
+      e.preventDefault();
+      localStorage.clear();
+      sessionStorage.clear();
+      window.location.href = 'login.html';
+    });
+
+    function getCategoryFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get('cat');
+}
+
+async function fetchProducts() {
+  try {
+    const res = await fetch('http://localhost:5000/api/products');
+    allProducts = await res.json();
+
+    const category = getCategoryFromURL();
+    if (category) {
+      const filtered = allProducts.filter(p => p.category && p.category.toLowerCase() === category.toLowerCase());
+      renderProducts(filtered);
+    } else {
+      renderProducts(allProducts);
+    }
+  } catch (error) {
+    console.error('Error loading products:', error);
+  }
+}
+
+
+fetchProducts();
+</script>
+
+</body>
+</html>

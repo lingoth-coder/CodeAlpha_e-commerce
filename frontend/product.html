@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Product Details | Lingkart</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg,#1a1c1e,#3a2f2b,#443f63,#4a5568);
+      color: white;
+      background-size: 400% 400%;
+      animation: gradientMove 18s ease infinite;
+    }
+    @keyframes gradientMove {
+      0% {background-position:0% 50%}
+      50% {background-position:100% 50%}
+      100% {background-position:0% 50%}
+    }
+    header {
+      background: rgba(26,28,30,0.7);
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+      backdrop-filter: blur(6px);
+    }
+    .logo { font-size: 24px; color: #d1bfa7; font-weight: 700; text-decoration: none; }
+    .search-container {
+      display: flex;
+      align-items: center;
+      background: rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 5px 10px;
+      margin: 0 20px;
+    }
+    .search-container input {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #f5f3f0;
+      padding: 6px;
+      font-size: 14px;
+      width: 500px;
+    }
+    .search-container i {
+      color: #c8a97e;
+      margin-left: 5px;
+      cursor: pointer;
+    }
+    nav a{ color:#f5f3f0; margin-left:18px; text-decoration:none; font-weight:500; transition:color .2s;}
+    nav a:hover{ color:#c8a97e; }
+    .right-section{ display:flex; align-items:center; gap:12px; }
+    #logout-btn{ color:#f5f3f0; text-decoration:none; font-weight:500; margin-left:12px; }
+    #logout-btn:hover{ color:#c8a97e; }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px;
+    }
+    .product-container {
+      display: flex;
+      flex-wrap: wrap;
+      max-width: 900px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 20px;
+      gap: 30px;
+    }
+    .product-image {
+      flex: 1 1 300px;
+      text-align: center;
+    }
+    .product-image img {
+      max-width: 100%;
+      border-radius: 12px;
+      background: white;
+      padding: 10px;
+    }
+    .product-details {
+      flex: 2 1 400px;
+    }
+    .product-name {
+      font-size: 1.8rem;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .product-brand {
+      font-size: 1rem;
+      color: #ddd;
+      margin-bottom: 5px;
+    }
+    .product-category {
+      font-size: 0.9rem;
+      color: #ffdf7e;
+      margin-bottom: 15px;
+    }
+    .product-description {
+      margin-top: 15px;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: #eee;
+    }
+    .product-price span {
+      font-size: 1.5rem;
+    }
+    .product-price span:first-child {
+      color: #bbb;
+      text-decoration: line-through;
+    }
+    .product-price span:last-child {
+      color: #ff8c00; /* bright orange for offer */
+      font-weight: bold;
+      margin-left: 10px;
+    }
+    .stars {
+      color: gold;
+      margin: 5px 0;
+    }
+    label {
+      font-weight: 600;
+      margin-right: 8px;
+    }
+    input[type=number] {
+      width: 60px;
+      padding: 6px;
+      border-radius: 6px;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+      text-align: center;
+      margin-left: 5px;
+    }
+    .add-to-cart {
+      margin-top: 20px;
+      padding: 12px 20px;
+      background: #c8a97e;
+      border: none;
+      border-radius: 8px;
+      color: #1a1c1e;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .add-to-cart:hover {
+      background: #b18a63;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="#" class="logo">⚡ Lingkart</a>
+    <div class="search-container">
+      <input type="text" id="search-input" placeholder="Search products..." onkeyup="filterProducts()">
+      <i class="fas fa-search"></i>
+    </div>
+    <div class="right-section">
+      <nav class="main-nav">
+        <a href="home1.html">Home</a>
+        <a href="explore.html">Explore</a>
+        <a href="#">Orders</a>
+        <a href="cart.html" style="margin-left: 20px;"><i class="fas fa-shopping-cart"></i> Cart </a>
+      </nav>
+      <a href="#" id="logout-btn">Logout</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="product-container" id="product-container">
+      <!-- Product details will be loaded here -->
+    </div>
+  </main>
+
+  <script>
+    async function fetchProductDetails() {
+      const params = new URLSearchParams(window.location.search);
+      const productId = params.get('id');
+
+      if (!productId) {
+        document.getElementById('product-container').innerHTML = "<p>Product not found.</p>";
+        return;
+      }
+
+      try {
+        const res = await fetch(`http://localhost:5000/api/products/${productId}`);
+        const product = await res.json();
+
+        const stars = '★'.repeat(Math.floor(product.ratings || 0)) + '☆'.repeat(5 - Math.floor(product.ratings || 0));
+
+        const priceHtml = product.offerPrice && product.offerPrice < product.price
+          ? `<div class="product-price">
+                <span>₹${product.price.toLocaleString()}</span>
+                <span>₹${product.offerPrice.toLocaleString()}</span>
+             </div>`
+          : `<div class="product-price">₹${product.price.toLocaleString()}</div>`;
+
+        document.getElementById('product-container').innerHTML = `
+          <div class="product-image">
+            <img src="${product.image}" alt="${product.name}">
+          </div>
+          <div class="product-details">
+            <div class="product-name">${product.name}</div>
+            <div class="product-brand">${product.brand}</div>
+            <div class="stars">${stars}</div>
+            <div class="product-category">${product.category}</div>
+            ${priceHtml}
+            <div class="product-description">${product.description || "No description available."}</div>
+            <label for="quantity">Quantity:</label>
+            <input type="number" id="quantity" name="quantity" value="1" min="1" max="10" />
+            <button class="add-to-cart" onclick="addToCart('${product._id}')">Add to Cart</button>
+          </div>
+        `;
+      } catch (error) {
+        console.error('Error loading product:', error);
+        document.getElementById('product-container').innerHTML = "<p>Failed to load product details.</p>";
+      }
+    }
+
+    async function addToCart(productId) {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        alert("Please log in to add items to your cart.");
+        window.location.href = "login.html";
+        return;
+      }
+
+      const quantityInput = document.getElementById('quantity');
+      let quantity = 1;
+      if(quantityInput){
+        quantity = parseInt(quantityInput.value) || 1;
+        if(quantity < 1) quantity = 1;
+      }
+
+      try {
+        const res = await fetch("http://localhost:5000/api/cart", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}` // Send with Bearer prefix
+          },
+          body: JSON.stringify({ productId, quantity })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          alert("Product added to cart!");
+        } else {
+          alert(data.message || "Failed to add to cart");
+        }
+      } catch (err) {
+        console.error("Error adding to cart:", err);
+        alert("Something went wrong while adding to cart.");
+      }
+    }
+
+    fetchProductDetails();
+  </script>
+</body>
+</html>

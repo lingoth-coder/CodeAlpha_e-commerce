@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your Orders | Lingkart</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg,#1a1c1e,#3a2f2b,#443f63,#4a5568);
+      color: white;
+      background-size: 400% 400%;
+      animation: gradientMove 18s ease infinite;
+    }
+    @keyframes gradientMove {
+      0% {background-position:0% 50%}
+      50% {background-position:100% 50%}
+      100% {background-position:0% 50%}
+    }
+    header {
+      background: rgba(26,28,30,0.7);
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+      backdrop-filter: blur(6px);
+    }
+    .logo { font-size: 24px; color: #d1bfa7; font-weight: 700; text-decoration: none; }
+    nav a { color:#f5f3f0; margin-left:18px; text-decoration:none; font-weight:500; transition:color .2s; }
+    nav a:hover { color:#c8a97e; }
+    .right-section { display:flex; align-items:center; gap:12px; }
+    #logout-btn { color:#f5f3f0; text-decoration:none; font-weight:500; margin-left:12px; }
+    #logout-btn:hover { color:#c8a97e; }
+    main {
+    padding: 40px;
+    max-width: 900px;   /* Slightly narrower for better focus */
+    margin: auto;
+  }
+
+  h1 {
+    text-align: center;
+    margin-bottom: 40px;
+    color: #bfa75f;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-weight: 700;
+    font-size: 2.4rem;
+    letter-spacing: 1.5px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+  }
+
+  .order {
+    background: rgba(255,255,255,0.1);
+    padding: 25px 30px;
+    margin-bottom: 30px;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .order:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 24px rgba(200, 169, 126, 0.6);
+  }
+
+  .order-header {
+    font-weight: 700;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    color: #ffdf7e;
+    font-size: 1.25rem;
+    letter-spacing: 0.05em;
+  }
+
+  .order > div:not(.order-header):not(.order-total) {
+    font-size: 1.05rem;
+    margin: 6px 0;
+    color: #eee;
+    font-weight: 500;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid #444;
+    margin: 20px 0;
+  }
+
+  .order-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 18px;
+    gap: 18px;
+  }
+  .order-item img {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  }
+  .item-details {
+    flex: 1;
+    color: #eee;
+  }
+  .item-name {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  .item-quantity, .item-price {
+    font-size: 1rem;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+  .item-price + .item-price {
+    color: #d9b562;
+  }
+
+  .order-total {
+    text-align: right;
+    font-weight: 700;
+    color: #c8a97e;
+    font-size: 1.5rem;
+    margin-top: 15px;
+    letter-spacing: 0.05em;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+  }
+
+  /* Responsive tweak */
+  @media (max-width: 600px) {
+    .order-header {
+      flex-direction: column;
+      gap: 6px;
+      font-size: 1.1rem;
+    }
+    .order-item {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .order-item img {
+      width: 100%;
+      max-width: 180px;
+      height: auto;
+      margin-bottom: 12px;
+    }
+    main {
+      padding: 20px;
+      max-width: 95%;
+    }
+  }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="#" class="logo">⚡ Lingkart</a>
+    <div class="right-section">
+      <nav class="main-nav">
+        <a href="home1.html">Home</a>
+        <a href="explore.html">Explore</a>
+        <a href="orders.html">Orders</a>
+        <a href="cart.html" style="margin-left: 20px;"><i class="fas fa-shopping-cart"></i> Cart </a>
+      </nav>
+      <a href="#" id="logout-btn">Logout</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>Your Orders</h1>
+    <div id="orders-container">
+      <p>Loading your orders...</p>
+    </div>
+  </main>
+
+  <script>
+    async function fetchOrders() {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        alert("Please log in to view your orders.");
+        window.location.href = "login.html";
+        return;
+      }
+
+      try {
+        const res = await fetch("http://localhost:5000/api/orders", {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          document.getElementById("orders-container").innerHTML = `<p>${data.message || "Failed to load orders."}</p>`;
+          return;
+        }
+
+        if (!data.length) {
+          document.getElementById("orders-container").innerHTML = "<p>You have no orders yet.</p>";
+          return;
+        }
+
+        let html = '';
+
+        data.forEach(order => {
+          const date = new Date(order.orderDate).toLocaleString();
+          html += `
+            <div class="order">
+              <div class="order-header">
+                <div>Order ID: ${order._id}</div>
+                <div>Date: ${date}</div>
+              </div>
+              <div>Customer: ${order.customerName}</div>
+              <div>Email: ${order.email}</div>
+              <div>Address: ${order.address}</div>
+              <div>Phone: ${order.phone}</div>
+              <hr style="border-color: #444; margin: 15px 0;" />
+              ${order.items.map(item => `
+                <div class="order-item">
+                  <img src="${item.productId.image || ''}" alt="${item.productId.name || ''}">
+                  <div class="item-details">
+                    <div class="item-name">${item.productId.name || 'Unknown Product'}</div>
+                    <div class="item-quantity">Quantity: ${item.quantity}</div>
+                    <div class="item-price">Price per unit: ₹${item.price.toLocaleString()}</div>
+                    <div class="item-price">Subtotal: ₹${(item.price * item.quantity).toLocaleString()}</div>
+                  </div>
+                </div>
+              `).join('')}
+              <div class="order-total">Total: ₹${order.totalAmount.toLocaleString()}</div>
+            </div>
+          `;
+        });
+
+        document.getElementById("orders-container").innerHTML = html;
+      } catch (err) {
+        console.error("Error loading orders:", err);
+        document.getElementById("orders-container").innerHTML = "<p>Error loading orders.</p>";
+      }
+    }
+
+    document.getElementById('logout-btn').addEventListener('click', function(e){
+      e.preventDefault();
+      localStorage.clear();
+      sessionStorage.clear();
+      window.location.href = 'login.html';
+    });
+
+    fetchOrders();
+  </script>
+</body>
+</html>
